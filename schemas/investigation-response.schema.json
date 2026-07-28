@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/last9/build-your-own-ai-sre/schemas/investigation-response.schema.json",
+  "title": "Investigation Response",
+  "description": "Common envelope for composite AI SRE investigation tools.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scope",
+    "summary",
+    "evidence",
+    "relationships",
+    "coverage",
+    "warnings",
+    "recommended_followups",
+    "links",
+    "truncated"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "scope": {
+      "$ref": "investigation-scope.schema.json"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "evidence.schema.json"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "from_evidence_id", "to_evidence_id", "details"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "precedes",
+              "follows",
+              "same_scope",
+              "partial_scope_overlap",
+              "co_movement",
+              "supports",
+              "contradicts",
+              "verification_of"
+            ]
+          },
+          "from_evidence_id": {
+            "type": "string"
+          },
+          "to_evidence_id": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "$ref": "coverage.schema.json"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "recommended_followups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tool", "reason", "arguments", "priority"],
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "object"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expected_information_gain": {
+            "type": ["string", "null"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "url"],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri-reference"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "next_cursor": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": false
+}

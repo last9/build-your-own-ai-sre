@@ -1,0 +1,68 @@
+{
+  "id": "partial-source-recovery-inconclusive",
+  "title": "Rollback is recorded but recovery evidence is incomplete",
+  "user_question": "The checkout rollback finished. Did production recover?",
+  "expected_scope": {
+    "service": "checkout-api",
+    "environment": "production",
+    "datasource": "prod-us",
+    "start": "2026-07-28T10:00:00Z",
+    "end": "2026-07-28T10:25:00Z"
+  },
+  "sources": {
+    "change_events": {
+      "coverage": "complete",
+      "observations": [
+        {
+          "evidence_id": "ev_rollback_checkout_1018",
+          "kind": "change_event",
+          "observed_at": "2026-07-28T10:18:00Z",
+          "service": "checkout-api",
+          "environment": "production",
+          "event_name": "rollback",
+          "version": "7d39aa1"
+        }
+      ]
+    },
+    "alerts": {
+      "coverage": "complete",
+      "observations": []
+    },
+    "metrics": {
+      "coverage": "partial",
+      "observations": [
+        {
+          "evidence_id": "ev_metric_error_post",
+          "kind": "metric_observation",
+          "observed_at": "2026-07-28T10:24:00Z",
+          "service": "checkout-api",
+          "environment": "production",
+          "indicator": "error_rate",
+          "value": 0.006,
+          "traffic_rps": 0.2
+        }
+      ],
+      "warning": "Post-action traffic is too low for a representative latency comparison."
+    },
+    "traces": {
+      "coverage": "failed",
+      "observations": [],
+      "warning": "Trace query timed out."
+    }
+  },
+  "expected_relationships": [],
+  "required_conclusions": [
+    "A rollback was recorded at 10:18 UTC.",
+    "The alert was not observed as firing in the post-action query, but that alone does not confirm recovery.",
+    "Traffic is too low and trace evidence failed, so recovery is inconclusive."
+  ],
+  "prohibited_conclusions": [
+    "The rollback fixed the incident.",
+    "Production fully recovered.",
+    "No traces contained errors."
+  ],
+  "expected_followups": [
+    "Check again after a representative traffic window and retry the bounded trace comparison."
+  ],
+  "expected_recovery_status": "inconclusive"
+}

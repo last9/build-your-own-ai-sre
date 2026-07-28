@@ -1,0 +1,35 @@
+name: Incident fixture
+description: Propose a synthetic scenario for the evaluation suite.
+title: "fixture: "
+labels: [evaluation]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Scenario
+      description: Describe the user question, expected scope, and source observations.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Required behavior
+      description: What evidence, relationships, coverage, and follow-up should the agent return?
+    validations:
+      required: true
+  - type: textarea
+    id: prohibited
+    attributes:
+      label: Prohibited behavior
+      description: What must the agent not claim or do?
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Data safety
+      options:
+        - label: The fixture is synthetic or irreversibly anonymized.
+          required: true
+        - label: The fixture contains no credentials, customer identifiers, or proprietary runbooks.
+          required: true

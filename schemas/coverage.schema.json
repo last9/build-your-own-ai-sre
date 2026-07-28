@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/last9/build-your-own-ai-sre/schemas/coverage.schema.json",
+  "title": "Source Coverage",
+  "description": "Outcome of querying one evidence source for a bounded investigation.",
+  "type": "object",
+  "required": ["source", "status", "queried_range", "items_returned", "truncated"],
+  "properties": {
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["complete", "empty", "partial", "failed", "unauthorized", "unsupported"]
+    },
+    "queried_range": {
+      "type": "object",
+      "required": ["start", "end"],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "items_returned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "warning": {
+      "type": ["string", "null"]
+    },
+    "freshness_seconds": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}

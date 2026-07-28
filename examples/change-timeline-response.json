@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "scope": {
+    "time_range": {
+      "start": "2026-07-28T09:30:00Z",
+      "end": "2026-07-28T10:30:00Z"
+    },
+    "service": "checkout-api",
+    "environment": "production",
+    "region": null,
+    "cluster": null,
+    "datasource": "prod-us",
+    "alert_group_id": null,
+    "rule_id": null,
+    "label_scope": {},
+    "resolution": {
+      "status": "exact",
+      "assumptions": [],
+      "alternatives": []
+    }
+  },
+  "summary": {
+    "event_count": 3,
+    "change_event_count": 2,
+    "alert_episode_count": 1
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_deploy_checkout_1000",
+      "kind": "change_event",
+      "source": "change_events",
+      "observed_at": "2026-07-28T10:00:00Z",
+      "scope": {
+        "service": "checkout-api",
+        "environment": "production",
+        "region": null,
+        "cluster": null,
+        "version": "8f10c2a"
+      },
+      "summary": "checkout-api deployment recorded",
+      "attributes": {
+        "event_name": "deployment",
+        "version": "8f10c2a"
+      },
+      "source_ref": {
+        "event_key": "checkout-production-8f10c2a-1000"
+      },
+      "ui_url": null
+    },
+    {
+      "evidence_id": "ev_alert_latency_1007",
+      "kind": "alert_episode",
+      "source": "alert_monitor",
+      "observed_at": "2026-07-28T10:07:00Z",
+      "scope": {
+        "service": "checkout-api",
+        "environment": "production",
+        "region": null,
+        "cluster": null,
+        "version": null
+      },
+      "summary": "p95 latency alert first observed firing",
+      "attributes": {
+        "severity": "critical",
+        "state": "firing"
+      },
+      "source_ref": {
+        "rule_id": "checkout-p95",
+        "labelset_id": "prod-checkout"
+      },
+      "ui_url": null
+    },
+    {
+      "evidence_id": "ev_rollback_checkout_1018",
+      "kind": "change_event",
+      "source": "change_events",
+      "observed_at": "2026-07-28T10:18:00Z",
+      "scope": {
+        "service": "checkout-api",
+        "environment": "production",
+        "region": null,
+        "cluster": null,
+        "version": "7d39aa1"
+      },
+      "summary": "checkout-api rollback recorded",
+      "attributes": {
+        "event_name": "rollback",
+        "version": "7d39aa1"
+      },
+      "source_ref": {
+        "event_key": "checkout-production-7d39aa1-1018"
+      },
+      "ui_url": null
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "precedes",
+      "from_evidence_id": "ev_deploy_checkout_1000",
+      "to_evidence_id": "ev_alert_latency_1007",
+      "details": {
+        "delta_seconds": 420,
+        "scope_overlap": ["service", "environment"]
+      }
+    },
+    {
+      "kind": "follows",
+      "from_evidence_id": "ev_rollback_checkout_1018",
+      "to_evidence_id": "ev_alert_latency_1007",
+      "details": {
+        "delta_seconds": 660,
+        "scope_overlap": ["service", "environment"]
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "source": "change_events",
+      "status": "complete",
+      "queried_range": {
+        "start": "2026-07-28T09:30:00Z",
+        "end": "2026-07-28T10:30:00Z"
+      },
+      "items_returned": 2,
+      "truncated": false,
+      "warning": null,
+      "freshness_seconds": 30
+    },
+    {
+      "source": "alert_monitor",
+      "status": "complete",
+      "queried_range": {
+        "start": "2026-07-28T09:30:00Z",
+        "end": "2026-07-28T10:30:00Z"
+      },
+      "items_returned": 1,
+      "truncated": false,
+      "warning": null,
+      "freshness_seconds": 10
+    }
+  ],
+  "warnings": [
+    "Temporal proximity and matching scope do not establish that the deployment caused the alert."
+  ],
+  "recommended_followups": [
+    {
+      "tool": "compare_service_windows",
+      "reason": "Measure which checkout-api operations regressed after the recorded deployment.",
+      "arguments": {
+        "service_name": "checkout-api",
+        "environment": "production",
+        "start_time_iso": "2026-07-28T10:00:00Z",
+        "end_time_iso": "2026-07-28T10:18:00Z"
+      },
+      "priority": 1,
+      "expected_information_gain": "Identify the operations and dependencies that changed during the alert window."
+    }
+  ],
+  "links": [],
+  "truncated": false,
+  "next_cursor": null
+}

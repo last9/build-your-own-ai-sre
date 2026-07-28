@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/last9/build-your-own-ai-sre/schemas/investigation-scope.schema.json",
+  "title": "Investigation Scope",
+  "description": "Canonical tenant-safe scope for an AI SRE investigation.",
+  "type": "object",
+  "required": ["time_range", "resolution"],
+  "properties": {
+    "time_range": {
+      "type": "object",
+      "required": ["start", "end"],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "service": {
+      "type": ["string", "null"]
+    },
+    "environment": {
+      "type": ["string", "null"]
+    },
+    "region": {
+      "type": ["string", "null"]
+    },
+    "cluster": {
+      "type": ["string", "null"]
+    },
+    "datasource": {
+      "type": ["string", "null"]
+    },
+    "alert_group_id": {
+      "type": ["string", "null"]
+    },
+    "rule_id": {
+      "type": ["string", "null"]
+    },
+    "label_scope": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "required": ["status", "assumptions", "alternatives"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["exact", "resolved", "inferred", "ambiguous"]
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/last9/build-your-own-ai-sre/schemas/evidence.schema.json",
+  "title": "Evidence Reference",
+  "description": "A compact source-backed observation used by an AI SRE investigation.",
+  "type": "object",
+  "required": [
+    "evidence_id",
+    "kind",
+    "source",
+    "observed_at",
+    "scope",
+    "summary",
+    "source_ref"
+  ],
+  "properties": {
+    "evidence_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "alert_episode",
+        "change_event",
+        "metric_observation",
+        "log_observation",
+        "trace_observation",
+        "exception_signature",
+        "dependency_observation",
+        "database_observation",
+        "slo_observation",
+        "action_observation",
+        "verification_observation"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": ["string", "null"]
+        },
+        "environment": {
+          "type": ["string", "null"]
+        },
+        "region": {
+          "type": ["string", "null"]
+        },
+        "cluster": {
+          "type": ["string", "null"]
+        },
+        "version": {
+          "type": ["string", "null"]
+        }
+      },
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "null"]
+      }
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "ui_url": {
+      "type": ["string", "null"],
+      "format": "uri-reference"
+    }
+  },
+  "additionalProperties": false
+}

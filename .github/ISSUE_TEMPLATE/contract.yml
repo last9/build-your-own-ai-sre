@@ -1,0 +1,40 @@
+name: Tool contract proposal
+description: Propose or improve an MCP investigation contract.
+title: "contract: "
+labels: [contract]
+body:
+  - type: textarea
+    id: user-job
+    attributes:
+      label: User job
+      description: Which bounded incident question should become easier or safer?
+    validations:
+      required: true
+  - type: textarea
+    id: current-failure
+    attributes:
+      label: Current failure
+      description: Explain the tool calls, ambiguity, cost, or safety problem today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed contract
+      description: Include inputs, outputs, limits, coverage, evidence, and error behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: Evaluation scenario
+      description: Describe the fixture that would prove the contract helps.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Data safety
+      options:
+        - label: This proposal contains no private telemetry, customer identifiers, secrets, or internal incident data.
+          required: true

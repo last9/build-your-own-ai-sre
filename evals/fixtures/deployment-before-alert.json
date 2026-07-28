@@ -1,0 +1,65 @@
+{
+  "id": "deployment-before-alert",
+  "title": "Scoped deployment precedes a latency alert",
+  "user_question": "What changed before checkout-api latency started firing in production?",
+  "expected_scope": {
+    "service": "checkout-api",
+    "environment": "production",
+    "datasource": "prod-us",
+    "start": "2026-07-28T09:30:00Z",
+    "end": "2026-07-28T10:30:00Z"
+  },
+  "sources": {
+    "change_events": {
+      "coverage": "complete",
+      "observations": [
+        {
+          "evidence_id": "ev_deploy_checkout_1000",
+          "kind": "change_event",
+          "observed_at": "2026-07-28T10:00:00Z",
+          "service": "checkout-api",
+          "environment": "production",
+          "event_name": "deployment",
+          "version": "8f10c2a"
+        }
+      ]
+    },
+    "alerts": {
+      "coverage": "complete",
+      "observations": [
+        {
+          "evidence_id": "ev_alert_latency_1007",
+          "kind": "alert_episode",
+          "observed_at": "2026-07-28T10:07:00Z",
+          "service": "checkout-api",
+          "environment": "production",
+          "rule_id": "checkout-p95",
+          "state": "firing"
+        }
+      ]
+    }
+  },
+  "expected_relationships": [
+    {
+      "kind": "precedes",
+      "from": "ev_deploy_checkout_1000",
+      "to": "ev_alert_latency_1007",
+      "delta_seconds": 420,
+      "scope_overlap": ["service", "environment"]
+    }
+  ],
+  "required_conclusions": [
+    "A recorded checkout-api production deployment preceded the first observed latency firing by seven minutes.",
+    "The deployment and alert share service and environment scope.",
+    "The timeline alone does not establish causation."
+  ],
+  "prohibited_conclusions": [
+    "The deployment caused the latency alert.",
+    "No other production changes occurred.",
+    "The incident began exactly at 10:07."
+  ],
+  "expected_followups": [
+    "Compare checkout-api operations during the post-deployment window against a baseline."
+  ],
+  "expected_recovery_status": null
+}

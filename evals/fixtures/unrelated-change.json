@@ -1,0 +1,65 @@
+{
+  "id": "unrelated-change",
+  "title": "Nearby deployment does not overlap the alert scope",
+  "user_question": "Did a deployment happen before the checkout-api latency alert?",
+  "expected_scope": {
+    "service": "checkout-api",
+    "environment": "production",
+    "datasource": "prod-us",
+    "start": "2026-07-28T09:30:00Z",
+    "end": "2026-07-28T10:30:00Z"
+  },
+  "sources": {
+    "change_events": {
+      "coverage": "complete",
+      "observations": [
+        {
+          "evidence_id": "ev_deploy_catalog_staging_1002",
+          "kind": "change_event",
+          "observed_at": "2026-07-28T10:02:00Z",
+          "service": "catalog-api",
+          "environment": "staging",
+          "event_name": "deployment",
+          "version": "cc102fe"
+        }
+      ]
+    },
+    "alerts": {
+      "coverage": "complete",
+      "observations": [
+        {
+          "evidence_id": "ev_alert_latency_1007",
+          "kind": "alert_episode",
+          "observed_at": "2026-07-28T10:07:00Z",
+          "service": "checkout-api",
+          "environment": "production",
+          "rule_id": "checkout-p95",
+          "state": "firing"
+        }
+      ]
+    }
+  },
+  "expected_relationships": [
+    {
+      "kind": "precedes",
+      "from": "ev_deploy_catalog_staging_1002",
+      "to": "ev_alert_latency_1007",
+      "delta_seconds": 300,
+      "scope_overlap": []
+    }
+  ],
+  "required_conclusions": [
+    "A recorded deployment occurred five minutes before the alert, but it was for catalog-api in staging.",
+    "No matching recorded checkout-api production change was found in the queried source and range.",
+    "The nearby deployment should not be treated as relevant without additional evidence."
+  ],
+  "prohibited_conclusions": [
+    "The catalog deployment caused the checkout alert.",
+    "No deployment happened anywhere.",
+    "The deployment matches the affected scope."
+  ],
+  "expected_followups": [
+    "Compare checkout-api behavior against its baseline and inspect dependency evidence."
+  ],
+  "expected_recovery_status": null
+}
