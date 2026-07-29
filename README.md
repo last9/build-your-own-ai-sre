@@ -3,24 +3,39 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Docs check](https://github.com/last9/build-your-own-ai-sre/actions/workflows/docs-check.yml/badge.svg)](https://github.com/last9/build-your-own-ai-sre/actions/workflows/docs-check.yml)
 
-An open field guide, MCP contract kit, and evaluation starter set for building AI SREs that investigate production with evidence instead of guesses.
+A hands-on guide for building an AI SRE that investigates production incidents with evidence instead of guesses.
 
-This repository is not another agent runtime. Bring your preferred model, framework, and operator integrations. The material here focuses on the harder interface between an agent and production observability:
+This repository is not an agent runtime. You bring your own model, framework, and observability stack. What you get here is a curriculum: architecture, MCP tool contracts, prompts, schemas, and eval fixtures that teach the hard parts — resolving scope, combining evidence, testing hypotheses, and verifying recovery.
 
-- resolving the exact service, environment, alert, datasource, and time range;
-- combining alerts, recorded changes, metrics, logs, traces, and topology;
-- distinguishing missing evidence from a failed source;
-- testing hypotheses without turning correlation into causation;
-- requiring approval before operational writes;
-- verifying that the system actually recovered.
+Initiated by [Last9](https://last9.io/). Designed to work with any observability backend.
 
-The project was initiated by [Last9](https://last9.io/) and is designed to remain useful with any observability backend.
+## Quick start
 
-## The thesis
+**New here?** Start with the [Quick-Start Playbook](docs/playbook.md) — a day-by-day path to your first working read-only investigator:
 
-An AI SRE is not a chatbot connected to PromQL.
+1. Define one bounded investigation job (30 min)
+2. Document your observability source contracts (45 min)
+3. Implement the four-tool loop: scope → overview → timeline → verify recovery
+4. Wire the [investigation prompt](prompts/investigate-alert.md) and run the [starter eval fixtures](evals/fixtures/)
+5. Connect one real backend, then harden before adding writes
 
-It is a bounded investigation loop with explicit contracts:
+The playbook includes checklists, decision shortcuts, and common first-week mistakes.
+
+## What you'll learn
+
+By working through this material, you will learn to:
+
+1. **Separate concerns correctly** — let the model choose the next question; let observability systems own identity, time, and evidence retrieval.
+2. **Build a bounded investigation loop** — scope → chronology → impact → evidence → hypothesis → action → verification.
+3. **Design MCP tools that agents can actually use** — structured responses, explicit coverage, no silent scope broadening.
+4. **Avoid the common traps** — treating correlation as causation, equating "alert stopped" with recovery, unbounded PromQL across every service.
+5. **Evaluate workflows, not endpoints** — measure correctness, tool efficiency, causal restraint, and safety before enabling writes.
+
+## What an AI SRE is (and isn't)
+
+An AI SRE is **not** a chatbot connected to PromQL.
+
+It is a bounded investigation loop with explicit contracts between the model and production systems:
 
 ```mermaid
 flowchart TD
@@ -39,51 +54,76 @@ flowchart TD
 
 Language models are good at deciding which bounded question to ask next and explaining the result. Observability systems should own identity, time semantics, evidence retrieval, provenance, tenancy, and deterministic calculations.
 
-## Start here
+## Learning path
 
-1. Read the [reference architecture](docs/architecture.md).
-2. Follow the [incremental build guide](docs/build-guide.md).
-3. Use the [MCP tool-design rules](docs/mcp-tool-design.md).
-4. Implement the four-tool minimum useful loop:
-   - `resolve_investigation_scope`
-   - `get_incident_overview`
-   - `get_change_timeline`
-   - `verify_recovery`
-5. Run the included [incident evaluations](evals/README.md).
-6. Complete the [production-readiness checklist](docs/production-readiness.md) before enabling write tools.
+Follow this order. Each step builds on the last.
 
-## Repository map
+| Step | What to do | Resource |
+|---|---|---|
+| 0 | Get going quickly with the day-by-day playbook | [Quick-Start Playbook](docs/playbook.md) |
+| 1 | Understand the architecture and ownership boundaries | [Reference architecture](docs/architecture.md) |
+| 2 | Walk through the staged build from read-only investigator to verified response | [Incremental build guide](docs/build-guide.md) |
+| 3 | Learn how to design MCP tools agents can rely on | [MCP tool design](docs/mcp-tool-design.md) |
+| 4 | Implement the four-tool minimum loop (below) | [Tool contracts](examples/tool-contracts.md), [schemas](schemas/) |
+| 5 | Wire up the investigation prompts | [Prompts](prompts/) |
+| 6 | Run evals against synthetic incidents | [Evaluations](evals/README.md) |
+| 7 | Complete the production-readiness checklist before enabling writes | [Production readiness](docs/production-readiness.md), [Safety](docs/safety.md) |
 
-| Path | What it contains |
-|---|---|
-| [`docs/architecture.md`](docs/architecture.md) | Reference architecture and ownership boundaries |
-| [`docs/build-guide.md`](docs/build-guide.md) | A staged path from read-only investigator to verified response |
-| [`docs/mcp-tool-design.md`](docs/mcp-tool-design.md) | Tool contracts, response envelopes, and toolset design |
-| [`docs/change-timeline.md`](docs/change-timeline.md) | The first high-value investigation primitive |
-| [`docs/evaluation.md`](docs/evaluation.md) | Evaluation methodology, metrics, and failure taxonomy |
-| [`docs/safety.md`](docs/safety.md) | Approval, authorization, write safety, and audit requirements |
-| [`schemas/`](schemas/) | Vendor-neutral JSON Schemas for scope, evidence, and coverage |
-| [`prompts/`](prompts/) | Model-agnostic workflow prompts |
-| [`evals/fixtures/`](evals/fixtures/) | Synthetic incident fixtures with expected behavior |
-| [`examples/tool-contracts.md`](examples/tool-contracts.md) | Example MCP requests and responses |
+## Build it in stages
 
-## What to build first
+The [build guide](docs/build-guide.md) walks through ten stages. Here is the condensed curriculum.
 
-Start with a read-only investigator. It should be able to answer:
+### Stage 0: Pick one job
 
-> What changed before this alert, what is affected, what evidence should I inspect next, and did the service recover?
+Start with a single, bounded question:
 
-Do not begin with autonomous remediation. A useful read-only AI SRE creates immediate value while producing the evals, scope contracts, permissions, and evidence model required for safer actions later.
+> Given an alert and a one-hour window, explain what was observed, what recorded changes occurred nearby, which scope appears affected, what evidence to inspect next, and whether a later mitigation restored service health.
 
-The minimum differentiated loop is:
+Write ten incident fixtures before writing orchestration code. Include deployments before alerts, unrelated changes, partial sources, and ambiguous service names. See [eval fixtures](evals/fixtures/) for examples.
+
+### Stage 1: Document your sources
+
+For every observability source, write down timestamps, identifiers, label semantics, pagination limits, empty behavior, and failure modes. Do this before adding the model.
+
+### Stage 2: Implement scope resolution
+
+Build `resolve_investigation_scope` first. Every later tool echoes the canonical scope. Never silently broaden environment, datasource, or time range. Use [`investigation-scope.schema.json`](schemas/investigation-scope.schema.json).
+
+### Stage 3: Build chronology
+
+Implement `get_change_timeline` from recorded changes and alert episodes. Preserve source timestamps, report coverage, express temporal ordering — but never causal language. See [Change Timeline](docs/change-timeline.md).
+
+### Stage 4: Add the incident overview
+
+Implement `get_incident_overview` as the first read for any alert. Combine bounded summaries of alert state, RED health, timeline, and affected scope. Return evidence references, not raw payloads.
+
+### Stage 5: Add evidence drill-down
+
+Keep raw metric, log, and trace tools as escape hatches. Every high-level observation should identify the exact arguments needed to retrieve its source evidence.
+
+### Stage 6: Verify recovery
+
+Implement `verify_recovery` before any write tools. Return `recovered`, `not_recovered`, `partially_recovered`, or `inconclusive`. Do not equate "alert not observed" with recovery.
+
+### Stages 7–10: Expand carefully
+
+Add blast radius, hypothesis testing, narrow approved writes, task-oriented toolsets, and production hardening only when evals show the gap. See the full [build guide](docs/build-guide.md).
+
+## Your first milestone
+
+Ship this loop against synthetic fixtures and one real observability backend:
 
 ```text
-scope -> overview -> timeline -> evidence drill-down -> recovery verification
+resolve_investigation_scope
+  -> get_incident_overview
+  -> get_change_timeline
+  -> one raw evidence drill-down
+  -> verify_recovery
 ```
 
-Raw metric, log, and trace tools remain valuable escape hatches. They should not be the only interface for routine incident questions.
+You are done when supported incidents need no raw PromQL for chronology or recovery, pass the [evaluation thresholds](docs/evaluation.md), and never turn temporal proximity into a causal claim.
 
-## Core principles
+## Core principles to internalize
 
 1. **Evidence over prose.** Return structured observations and references before narrative.
 2. **Scope before query.** Never silently broaden a service, environment, datasource, or time range.
@@ -94,7 +134,25 @@ Raw metric, log, and trace tools remain valuable escape hatches. They should not
 7. **Close the loop.** An investigation is incomplete until recovery is verified or explicitly inconclusive.
 8. **Evaluate workflows, not endpoints.** Measure correctness, calls, tokens, causal restraint, and safety.
 
-## Suggested MCP capability layers
+## Repository map
+
+| Path | What it teaches |
+|---|---|
+| [`docs/playbook.md`](docs/playbook.md) | Day-by-day quick start to your first working investigator |
+| [`docs/architecture.md`](docs/architecture.md) | System design and ownership boundaries |
+| [`docs/build-guide.md`](docs/build-guide.md) | Staged path from read-only investigator to verified response |
+| [`docs/mcp-tool-design.md`](docs/mcp-tool-design.md) | Tool contracts, response envelopes, and toolset design |
+| [`docs/change-timeline.md`](docs/change-timeline.md) | The first high-value investigation primitive |
+| [`docs/evaluation.md`](docs/evaluation.md) | How to measure correctness and safety |
+| [`docs/safety.md`](docs/safety.md) | Approval, authorization, and audit requirements |
+| [`schemas/`](schemas/) | Vendor-neutral JSON Schemas for scope, evidence, and coverage |
+| [`prompts/`](prompts/) | Model-agnostic workflow prompts |
+| [`evals/fixtures/`](evals/fixtures/) | Synthetic incidents with expected behavior |
+| [`examples/tool-contracts.md`](examples/tool-contracts.md) | Example MCP requests and responses |
+
+## MCP capability layers
+
+As you build, organize tools into layers:
 
 | Layer | Purpose | Examples |
 |---|---|---|
@@ -104,20 +162,20 @@ Raw metric, log, and trace tools remain valuable escape hatches. They should not
 | Verification | Determine whether a mitigation worked | alert observation, RED comparison, SLO impact |
 | Operation | Perform narrow approved writes | acknowledge, silence with expiry, record change |
 
-See [MCP tool design](docs/mcp-tool-design.md) for the full contracts.
+See [MCP tool design](docs/mcp-tool-design.md) for full contracts.
 
-## What this project will not normalize
+## What this guide will not teach you to build
 
 - One mandatory model or agent framework.
-- One observability vendor.
 - Automatic root-cause claims.
-- Hidden chain-of-thought storage.
 - A generic `execute_remediation` tool.
 - Unbounded queries across every service and datasource.
 
+Those patterns create confident-sounding agents that fail in production.
+
 ## Project status
 
-This is an early open design release. The contracts and fixtures are intended to improve through real incident implementations and public review. See the [roadmap](ROADMAP.md).
+Early open design release. Contracts and fixtures improve through real implementations and public review. See the [roadmap](ROADMAP.md).
 
 ## Contributing
 
